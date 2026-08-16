@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Smart Link Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --success: #10b981;
+            --success-hover: #059669;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+            box-sizing: border-box;
+            border: 1px solid var(--border-color);
+        }
+
+        h2 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        /* Modern Navigation Tabs */
+        .nav {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 8px;
+            margin-bottom: 30px;
+            background: #0f172a;
+            padding: 6px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        .nav button {
+            background: transparent;
+            border: none;
+            padding: 12px 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-muted);
+            transition: all 0.25s ease;
+            text-align: center;
+        }
+
+        .nav button:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav button.active-tab {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Inputs & Textareas */
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.25s ease;
+            background: #0f172a;
+            color: #ffffff;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            background: #1e293b;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        /* Action Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); box-shadow: 0 6px 15px rgba(99, 102, 241, 0.4); }
+        
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: var(--success-hover); box-shadow: 0 6px 15px rgba(16, 185, 129, 0.4); }
+
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: var(--danger-hover); box-shadow: 0 6px 15px rgba(239, 68, 68, 0.4); }
+
+        /* Sections */
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* List Cards (Manage & History) */
+        .list-container {
+            max-height: 380px;
+            overflow-y: auto;
+            margin-top: 15px;
+            padding-right: 4px;
+        }
+
+        .list-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .list-container::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 10px;
+        }
+
+        .list-item {
+            background: #0f172a;
+            padding: 16px 18px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            text-align: left;
+            position: relative;
+            transition: border-color 0.2s ease;
+        }
+
+        .list-item:hover {
+            border-color: var(--primary);
+        }
+
+        .list-title {
+            font-weight: 600;
+            color: #ffffff;
+            font-size: 15px;
+            margin-bottom: 6px;
+            padding-right: 65px;
+        }
+
+        .list-url {
+            font-size: 13px;
+            color: var(--text-muted);
+            word-break: break-all;
+        }
+
+        .delete-btn {
+            position: absolute;
+            right: 14px;
+            top: 14px;
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .delete-btn:hover { background: var(--danger); color: white; }
+
+        /* Analytics Stat Card */
+        .stat-card {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+        .stat-num {
+            font-size: 36px;
+            font-weight: 800;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Navigation Tabs -->
+    <div class="nav" id="navTabs">
+        <button onclick="switchTab('home', this)" class="active-tab">🏠 Generate</button>
+        <button onclick="switchTab('add', this)">➕ Add Link</button>
+        <button onclick="switchTab('manage', this); loadManageLinks();">📋 Manage</button>
+        <button onclick="switchTab('history', this); loadHistory();">🕒 History</button>
+        <button onclick="switchTab('analytics', this); loadAnalytics();">📊 Analyze</button>
+    </div>
+
+    <!-- 1. HOME SECTION (Generate Short Link) -->
+    <div id="home" class="section active">
+        <h2>Smart Link Generator</h2>
+        <p class="subtitle">Paste your destination main link below to generate a short link</p>
+        
+        <div class="input-group">
+            <label>Destination Main Link</label>
+            <input type="text" id="mainLink" placeholder="https://example.com/your-file">
+        </div>
+        
+        <button class="btn btn-primary" onclick="generateLink()">🚀 Generate Short Link</button>
+        
+        <div style="margin-top: 25px;" id="resultBox">
+            <div class="input-group">
+                <label>Generated Short URL</label>
+                <textarea id="resultUrl" rows="2" readonly placeholder="Your generated link will appear here..."></textarea>
+            </div>
+            <button class="btn btn-success" onclick="copyLink()">📋 Copy Short Link</button>
+        </div>
+    </div>
+
+    <!-- 2. ADD LINK SECTION -->
+    <div id="add" class="section">
+        <h2>Add 1st Page</h2>
+        <p class="subtitle">Add a new 1st Page blog URL to your rotation system</p>
+        
+        <div class="input-group">
+            <label>Page Title</label>
+            <input type="text" id="pageTitle" placeholder="e.g. Article 1 - Deep Ocean">
+        </div>
+        <div class="input-group">
+            <label>Blogger Post URL</label>
+            <input type="text" id="pageUrl" placeholder="https://yourblog.blogspot.com/...">
+        </div>
+        
+        <button class="btn btn-success" onclick="addNewLink()">💾 Save 1st Page Link</button>
+    </div>
+
+    <!-- 3. MANAGE LINKS SECTION -->
+    <div id="manage" class="section">
+        <h2>Manage 1st Pages</h2>
+        <p class="subtitle">View and delete your saved 1st Page URLs</p>
+        <div class="list-container" id="manageList"></div>
+    </div>
+
+    <!-- 4. HISTORY SECTION -->
+    <div id="history" class="section">
+        <h2>Generation History</h2>
+        <p class="subtitle">All short links generated during this session</p>
+        <div class="list-container" id="historyList"></div>
+        <button class="btn btn-danger" style="margin-top: 15px;" onclick="clearHistory()">🗑️ Clear All History</button>
+    </div>
+
+    <!-- 5. ANALYTICS SECTION -->
+    <div id="analytics" class="section">
+        <h2>Analytics Overview</h2>
+        <p class="subtitle">Check how many times each 1st Page link was randomly selected</p>
+        <div id="analyticsList"></div>
+    </div>
+</div>
+
+<script>
+    let page1Links = JSON.parse(localStorage.getItem("page1Links")) || [];
+    let shortHistory = JSON.parse(localStorage.getItem("shortHistory")) || [];
+    let linkStats = JSON.parse(localStorage.getItem("linkStats")) || {};
+
+    function switchTab(sectionId, btnElement) {
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        document.querySelectorAll('.nav button').forEach(btn => btn.classList.remove('active-tab'));
+        
+        document.getElementById(sectionId).classList.add('active');
+        if(btnElement) btnElement.classList.add('active-tab');
+    }
+
+    function addNewLink() {
+        let title = document.getElementById("pageTitle").value.trim();
+        let url = document.getElementById("pageUrl").value.trim();
+
+        if (!title || !url) return alert("Please enter both Title and URL!");
+        if (!url.startsWith("http")) return alert("URL must start with http:// or https://");
+
+        let newLink = { id: Date.now(), title: title, url: url };
+        page1Links.push(newLink);
+        linkStats[newLink.id] = 0;
+
+        saveData();
+        document.getElementById("pageTitle").value = "";
+        document.getElementById("pageUrl").value = "";
+        alert("✅ 1st Page Link Added Successfully!");
+    }
+
+    function loadManageLinks() {
+        let listDiv = document.getElementById("manageList");
+        listDiv.innerHTML = "";
+
+        if (page1Links.length === 0) {
+            listDiv.innerHTML = "<p style='text-align:center; color:#94a3b8; padding: 20px;'>No links added yet.</p>";
+            return;
+        }
+
+        page1Links.forEach(link => {
+            listDiv.innerHTML += `
+                <div class="list-item">
+                    <div class="list-title">${link.title}</div>
+                    <div class="list-url">${link.url}</div>
+                    <button class="delete-btn" onclick="removeLink(${link.id})">Delete</button>
+                </div>
+            `;
+        });
+    }
+
+    function removeLink(id) {
+        if(confirm("Are you sure you want to remove this link?")) {
+            page1Links = page1Links.filter(link => link.id !== id);
+            delete linkStats[id];
+            saveData();
+            loadManageLinks();
+        }
+    }
+
+    function generateLink() {
+        if (page1Links.length === 0) {
+            alert("⚠️ Please add at least one 1st Page link from the 'Add Link' menu first!");
+            return;
+        }
+
+        let input = document.getElementById("mainLink").value.trim();
+        if(!input) return alert("Please enter a Main Link to shorten!");
+
+        let encodedLink = btoa(input); 
+        let randomIndex = Math.floor(Math.random() * page1Links.length);
+        let selectedPage = page1Links[randomIndex];
+        
+        let finalUrl = selectedPage.url + "?dest=" + encodedLink;
+        document.getElementById("resultUrl").value = finalUrl;
+
+        shortHistory.unshift({ date: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}), original: input, short: finalUrl });
+        
+        linkStats[selectedPage.id] = (linkStats[selectedPage.id] || 0) + 1;
+
+        saveData();
+    }
+
+    function copyLink() {
+        let copyText = document.getElementById("resultUrl");
+        if(!copyText.value) return alert("Nothing to copy!");
+        copyText.select();
+        document.execCommand("copy");
+        alert("✅ Short Link Copied to Clipboard!");
+    }
+
+    function loadHistory() {
+        let listDiv = document.getElementById("historyList");
+        listDiv.innerHTML = "";
+        
+        if (shortHistory.length === 0) {
+            listDiv.innerHTML = "<p style='text-align:center; color:#94a3b8; padding: 20px;'>No history found.</p>";
+            return;
+        }
+
+        shortHistory.forEach(item => {
+            listDiv.innerHTML += `
+                <div class="list-item">
+                    <div style="font-size:11px; color:#64748b; margin-bottom: 4px;">${item.date}</div>
+                    <div class="list-url" style="margin-bottom: 4px;"><strong>Target:</strong> ${item.original}</div>
+                    <div class="list-url"><strong style="color:var(--primary);">Short:</strong> <a href="${item.short}" target="_blank" style="color: #818cf8;">${item.short}</a></div>
+                </div>
+            `;
+        });
+    }
+
+    function clearHistory() {
+        if(confirm("Clear all history?")) {
+            shortHistory = [];
+            saveData();
+            loadHistory();
+        }
+    }
+
+    function loadAnalytics() {
+        let listDiv = document.getElementById("analyticsList");
+        listDiv.innerHTML = "";
+
+        let totalGenerated = 0;
+        let detailsHtml = "";
+
+        page1Links.forEach(link => {
+            let count = linkStats[link.id] || 0;
+            totalGenerated += count;
+            detailsHtml += `
+                <div class="list-item">
+                    <div class="list-title">${link.title}</div>
+                    <div style="font-size: 13px; color: #34d399; font-weight: 600; margin-top: 6px;">
+                        🎯 Selected ${count} times
+                    </div>
+                </div>
+            `;
+        });
+
+        if (page1Links.length > 0) {
+            listDiv.innerHTML = `
+                <div class="stat-card">
+                    <div style="font-size: 14px; font-weight: 500; opacity: 0.9;">Total Links Generated</div>
+                    <div class="stat-num">${totalGenerated}</div>
+                </div>
+            ` + detailsHtml;
+        } else {
+            listDiv.innerHTML = "<p style='text-align:center; color:#94a3b8; padding: 20px;'>No data to analyze yet.</p>";
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem("page1Links", JSON.stringify(page1Links));
+        localStorage.setItem("shortHistory", JSON.stringify(shortHistory));
+        localStorage.setItem("linkStats", JSON.stringify(linkStats));
+    }
+</script>
+
+</body>
+</html>
